@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "mock": "node mock-api/server.js",
+    "mock:dev": "node --watch mock-api/server.js",
+    "mock:test": "node --test mock-api/test.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

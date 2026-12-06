@@ -1,0 +1,87 @@
+# Open in VS Code with the "REST Client" extension and click "Send Request".
+@base = http://localhost:4000
+
+### Overview: routes, config, seeded users
+GET {{base}}/__mock
+
+### Health
+GET {{base}}/api/health
+
+### Login (seeded buyer)
+# @name login
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "buyer@test.com", "password": "Password@123" }
+
+###
+@token = {{login.response.body.data.token}}
+
+### Me
+GET {{base}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### List cars (filters + pagination)
+GET {{base}}/api/cars?body=suv&fuel=petrol,diesel&sort=price_asc&perPage=10&page=1
+
+### Car detail
+GET {{base}}/api/cars/tata-nexon
+
+### Offers for a variant
+GET {{base}}/api/cars/tata-nexon/offers?variantId=101
+
+### Create booking
+# @name booking
+POST {{base}}/api/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "offerId": 1001, "colorName": "Flame Red", "note": "Weekend delivery please" }
+
+###
+@ref = {{booking.response.body.data.referenceCode}}
+
+### My bookings
+GET {{base}}/api/bookings
+Authorization: Bearer {{token}}
+
+### Dealer confirms stock (simulated dealer side)
+POST {{base}}/api/dealer/bookings/{{ref}}
+Content-Type: application/json
+
+{ "action": "confirm", "note": "Car in stock at Andheri" }
+
+### Cancel booking
+PATCH {{base}}/api/bookings/{{ref}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "action": "cancel" }
+
+### Raise a support ticket
+POST {{base}}/api/support/tickets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "subject": "Delivery date", "message": "When will my car be delivered?", "category": "booking" }
+
+### --- Simulation ---
+
+### Force a 503 on one request
+GET {{base}}/api/cars?_status=503
+
+### Add 1.5s latency to one request
+GET {{base}}/api/cars
+X-Mock-Delay: 1500
+
+### Global chaos: 200–800ms latency, 20% of requests fail with 500
+PUT {{base}}/__mock/config
+Content-Type: application/json
+
+{ "latencyMs": [200, 800], "errorRate": 0.2, "errorStatus": 500 }
+
+### Recent request log
+GET {{base}}/__mock/requests?limit=20
+
+### Reset data, config and log
+POST {{base}}/__mock/reset
